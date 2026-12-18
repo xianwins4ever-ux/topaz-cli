@@ -246,6 +246,22 @@ python topaz_cli.py run job.json
 > `cwd` 是必需的：NVENC 会在工作目录下建空的 `NVIDIA Corporation\umdlogs`，
 > 指到本项目里已经被 `.gitignore` 吃掉。
 
+### 注册到 Codex（桌面版 / CLI 通用）
+
+在 `~/.codex/config.toml` 末尾追加：
+
+```toml
+[mcp_servers.topaz]
+command = 'C:\Users\xianw\AppData\Local\Python\pythoncore-3.14-64\python.exe'
+args = ['D:\AgentHub\_tools\topaz-cli\topaz_mcp.py']
+cwd = 'D:\AgentHub\_tools\topaz-cli'
+startup_timeout_sec = 60
+```
+
+> **已在本机写入**（`~/.codex/config.toml`，改前备份 `config.toml.bak-topaz-*`）。
+> 注意 TOML 单引号字符串是**字面量**，路径里写单反斜杠 `\`，不要写成 `\\`。
+> Codex 只在启动/新会话时读配置；写入时正在跑的任务不受影响，**下次重启 Codex 后**生效。
+
 ### 注册到 Claude Desktop / Cursor
 
 ```json

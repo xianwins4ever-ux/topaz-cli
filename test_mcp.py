@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr):
@@ -20,9 +22,33 @@ from mcp import Client, StdioServerParameters
 
 HERE = Path(__file__).resolve().parent
 SERVER = HERE / "topaz_mcp.py"
-VIDEO = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "test_src.mp4")
+
+sys.path.insert(0, str(HERE))
+import topaz_engine as te  # noqa: E402
 
 PASS, FAIL = [], []
+
+
+def ensure_test_video() -> Path:
+    """自测用视频：命令行给了就用；否则自动生成一个 1 秒 320x240 测试片。"""
+    if len(sys.argv) > 1 and Path(sys.argv[1]).exists():
+        return Path(sys.argv[1]).resolve()
+    local = HERE / "test_src.mp4"
+    if local.exists():
+        return local
+    tmp = Path(tempfile.mkdtemp(prefix="topaz-selfcheck-")) / "test_src.mp4"
+    env = te.discover()
+    for codec in ("hevc_nvenc", "h264_nvenc", "hevc_qsv", "h264_amf", "prores_ks"):
+        cmd = [str(env.ffmpeg), "-hide_banner", "-loglevel", "error", "-y",
+               "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=24:duration=1",
+               "-c:v", codec, str(tmp)]
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env.child_env())
+        if r.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0:
+            return tmp
+    raise SystemExit("无法生成自测视频，请把视频路径作为参数传入：python test_mcp.py <video>")
+
+
+VIDEO = str(ensure_test_video())
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -82,7 +108,7 @@ async def main() -> int:
         print(f"    {p.get('width')}x{p.get('height')} @ {p.get('fps')}fps, {p.get('frames')} 帧")
 
         print("\n[5] topaz_enhance(dry_run=True)")
-        out = str(HERE / "mcp_test_out.mp4")
+        out = str(Path(tempfile.mkdtemp(prefix="topaz-selfcheck-out-")) / "mcp_test_out.mp4")
         e = payload(await client.call_tool("topaz_enhance", {
             "input": VIDEO, "output": out,
             "model": "iris-3", "scale": 2, "noise": 0.15, "blend": 0.12,
