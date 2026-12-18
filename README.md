@@ -3,6 +3,8 @@
 Topaz Video AI 的命令行自动化封装。**推理全部交给 Topaz 自带的 ffmpeg**（`tvai_up` /
 `tvai_fi` / `tvai_stb` 滤镜），本工具只负责：参数拼装、批量排队、进度回报、参数存档、MCP 接口。
 
+仓库：<https://github.com/xianwins4ever-ux/topaz-cli>
+
 ```
 ┌─ 你 / Agent ─────────────────────────────┐
 │  topaz-cli up in.mp4 --model iris-3 ...  │
