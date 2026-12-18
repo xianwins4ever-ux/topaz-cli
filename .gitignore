@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 测试产物
+test_src.mp4
+o*.mp4
+o*.mov
+t4.mp4
+t6.mp4
+taspect.mp4
+mcp_test_out.mp4
+replay.mp4
+job.json
+job_only.json
+*.log
+
+# 批处理状态与中间产物
+.topaz-state.json
+topaz_out/
+batch_out/
+# NVIDIA 驱动在 cwd 生成的空日志目录
+NVIDIA Corporation/
