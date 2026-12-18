@@ -237,10 +237,14 @@ python topaz_cli.py run job.json
         serverName: topaz
         transport: stdio
         command: 'C:\Users\xianw\AppData\Local\Python\pythoncore-3.14-64\python.exe'
+        cwd: 'D:\AgentHub\_tools\topaz-cli'
         args: [ 'D:\AgentHub\_tools\topaz-cli\topaz_mcp.py' ]
 ```
 
-改完**重启 DSH** 生效。⚠️ 不要 reload `@deepseek-ai/dsh-mcp-client`（会把全部 MCP fiber 打死）。
+> **已在本机写入**（`~/.dsh/profiles/web/cordis.patch.yml`，插入前有备份
+> `cordis.patch.yml.bak-topaz-*`）。**重启 DSH 后**工具名 `mcp__topaz__*` 出现。
+> `cwd` 是必需的：NVENC 会在工作目录下建空的 `NVIDIA Corporation\umdlogs`，
+> 指到本项目里已经被 `.gitignore` 吃掉。
 
 ### 注册到 Claude Desktop / Cursor
 
